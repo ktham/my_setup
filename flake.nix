@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
@@ -14,47 +13,20 @@
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Pinned to a release tag, so `nix flake update` does not upgrade tailscale.
-    # To upgrade, change the tag below and run `nix flake update tailscale`.
-    tailscale = {
-      url = "github:tailscale/tailscale/v1.104.6";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
   };
 
-  outputs = inputs@{ self, nixpkgs, nixpkgs-unstable, home-manager, nix-darwin, tailscale }:
+  outputs = inputs@{ self, nixpkgs, home-manager, nix-darwin }:
   let
     username = "kevintham";
     homeDirectory = "/Users/${username}";
     system = "aarch64-darwin";
-
-    tailscalePkg = tailscale.packages.${system}.tailscale;
 
     darwinConfiguration = { pkgs, ... }: {
       # List packages installed in system profile. To search by name, run:
       # $ nix-env -qaP | grep wget
       environment.systemPackages = [
         pkgs.vim
-        tailscalePkg
       ];
-
-      # tailscaled is started by launchd at boot. First-time setup on a
-      # fresh machine requires a one-time `tailscale up` to authenticate;
-      # node state persists in /Library/Tailscale/ and re-auths on reboot.
-      #
-      # Logs:    /var/log/tailscaled.log
-      # Restart: sudo launchctl kickstart -k system/com.tailscale.tailscaled
-      launchd.daemons.tailscaled = {
-        command = "${tailscalePkg}/bin/tailscaled";
-        serviceConfig = {
-          Label = "com.tailscale.tailscaled";
-          RunAtLoad = true;
-          KeepAlive = true;
-          StandardOutPath = "/var/log/tailscaled.log";
-          StandardErrorPath = "/var/log/tailscaled.log";
-        };
-      };
 
       nix.enable = false;
 

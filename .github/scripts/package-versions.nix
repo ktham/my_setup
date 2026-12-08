@@ -7,9 +7,9 @@
 # home-manager packages of each user (this includes packages that
 # `programs.*` modules add).
 #
-# `version` is null when the package does not set one (for example, the
-# tailscale flake package). For those packages only, `out` is the store
-# path hash, so the diff can still tell if the package changed.
+# `version` is null when the package does not set one (for example, a
+# package built from another flake). For those packages only, `out` is the
+# store path hash, so the diff can still tell if the package changed.
 flake:
 let
   inherit (builtins) attrValues baseNameOf concatMap listToAttrs parseDrvName substring;
